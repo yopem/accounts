@@ -1,6 +1,7 @@
 **
 !Dockerfile
 !Caddyfile
+!start-accounts.sh
 !frontend/
 !frontend/**
 frontend/node_modules

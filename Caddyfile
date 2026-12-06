@@ -2,7 +2,7 @@
 	admin off
 }
 
-:8080 {
+:3000 {
 	header {
 		Referrer-Policy no-referrer
 		X-Content-Type-Options nosniff
@@ -11,7 +11,7 @@
 
 	@auth path /api/* /.well-known/* /authorize
 	handle @auth {
-		reverse_proxy {$TINYAUTH_UPSTREAM:tinyauth:3000}
+		reverse_proxy 127.0.0.1:3001
 	}
 
 	@pages path / /login /logout /error /unauthorized /oidc/authorize
