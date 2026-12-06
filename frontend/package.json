@@ -7,8 +7,8 @@
     "build": "tsc --noEmit && vite build",
     "check": "tsc --noEmit",
     "lint": "oxlint src",
-    "format": "oxfmt index.html src/app.tsx src/main.tsx src/tinyauth.ts",
-    "format:check": "oxfmt --check index.html src/app.tsx src/main.tsx src/tinyauth.ts"
+    "format": "oxfmt index.html src/app.tsx src/login-screen.tsx src/main.tsx src/tinyauth.ts",
+    "format:check": "oxfmt --check index.html src/app.tsx src/login-screen.tsx src/main.tsx src/tinyauth.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

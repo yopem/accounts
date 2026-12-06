@@ -9,6 +9,7 @@ import { HStack } from "@/components/ui/hstack";
 import { Heading } from "@/components/ui/heading";
 import { Stack } from "@/components/ui/stack";
 import { Text } from "@/components/ui/text";
+import { LoginScreen } from "./login-screen";
 import { authorize, googleSignIn, request, signedIn, signOut, skipConsent } from "./tinyauth";
 
 function Screen({ title, children }: { title: string; children: ReactNode }) {
@@ -61,6 +62,7 @@ function Action({
     <>
       <Button
         type="button"
+        size={outline ? "lg" : undefined}
         variant={outline ? "outline" : "default"}
         disabled={pending}
         onClick={run}
@@ -75,12 +77,12 @@ function Action({
 
 function Login() {
   return (
-    <Screen title="Sign in">
+    <LoginScreen>
       <Text>Use your Google account to sign in.</Text>
       <Action label="Continue with Google" onAction={googleSignIn} outline>
         <GoogleIcon />
       </Action>
-    </Screen>
+    </LoginScreen>
   );
 }
 

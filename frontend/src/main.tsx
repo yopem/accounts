@@ -7,6 +7,12 @@ import { darkTheme, lightTheme, rootStyles, themeMarker, tokens } from "@/styles
 import { startApp } from "./app";
 
 const styles = stylex.create({
+  login: {
+    backgroundColor: tokens["--background"],
+    minBlockSize: "100dvb",
+    display: "grid",
+    alignItems: "center",
+  },
   page: {
     backgroundColor: tokens["--muted"],
     display: "grid",
@@ -38,5 +44,6 @@ systemTheme.addEventListener("change", applyTheme);
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Missing application root");
-root.className = stylex.props(styles.page).className ?? "";
+root.className =
+  stylex.props(window.location.pathname === "/login" ? styles.login : styles.page).className ?? "";
 void startApp(createRoot(root));
