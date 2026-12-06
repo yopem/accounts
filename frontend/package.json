@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc --noEmit && vp build",
-    "check": "tsc --noEmit",
+    "build": "npm run check && vp build",
+    "check": "tsrs --noEmit",
     "lint": "vp lint .",
     "format": "vp fmt .",
     "format:check": "vp fmt --check ."
@@ -34,7 +34,7 @@
     "@yopem/oxlint-config": "^0.9.0",
     "oxlint": "^1.96.0",
     "postcss": "^8.5.34",
-    "typescript": "~5.9.3",
+    "tsrs": "7.1.0-rc.1",
     "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
     "vite-plus": "1.8.0"
   },
