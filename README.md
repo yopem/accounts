@@ -1,6 +1,6 @@
-# Yopem Auth
+# Yopem Accounts
 
-Yopem Auth runs [Tinyauth](https://tinyauth.app/) as an OpenID Connect (OIDC)
+Yopem Accounts runs [Tinyauth](https://tinyauth.app/) as an OpenID Connect (OIDC)
 provider. Google signs users in. PostgreSQL stores Tinyauth sessions and
 OIDC data. The previous OpenAuth application is on the `openauth` branch.
 
