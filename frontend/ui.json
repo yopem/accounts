@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "files": {
+    "src/styles/tokens.stylex.ts": "sha256-MBNXjd+4a4LGVMuGly1+42djXnHbS/b0WeSod1IG+Gs=",
+    "src/styles/styles.css": "sha256-xcE/9++rXB2XjazRkcK8+r5iFzvhhVNB+E+CrP+Qung=",
+    "src/lib/stylex.ts": "sha256-LGorihfdgskJvXQf5t2vxeGrxBP+OwYH1DnBu+oS5n4=",
+    "src/components/ui/stack.tsx": "sha256-65SWRy2zih+K2fXtv9fbCOFvm5Hxa6xEDE6GPOXS/YQ=",
+    "src/components/ui/text.tsx": "sha256-4NaWNCrzBWtzyrdhnfz7BOdz1CNtsk29jDd2wLW0318=",
+    "src/components/ui/heading.tsx": "sha256-GjWiQH1fcAo08ZfU5/Hlq4BQhFxeqkxH298Ph3hDG1c=",
+    "src/components/ui/card.tsx": "sha256-53Q0a/tguYkrxPh+gBJkLKzIQQ7omyxSd0v0d2VIrbQ=",
+    "src/components/ui/spinner.tsx": "sha256-T0eCM24+s0MPpT34tct0ek8T0H3bBDrEtpAbiEf/SNs=",
+    "src/components/ui/button.tsx": "sha256-9qwvThckwr9UocEvTatOw4ZcZ4W+6wBc7hYI5DJcxCU=",
+    "src/components/icons/social.tsx": "sha256-VB6flhu0j5ck+qtpVTn4520L7Q2tN01HAmEo2bGIfc8=",
+    "src/components/ui/box.tsx": "sha256-vs8HOoMQVGKD0dKszbR21yUWKdoQyumByKiyLqxusCU=",
+    "src/components/ui/hstack.tsx": "sha256-YO8pNSZBsbdaO6d7wfBRMVSC45DDXhW7eOAZ7h9uca4="
+  },
+  "provider": "base-ui",
+  "paths": {
+    "ui": "src/components/ui",
+    "components": "src/components",
+    "hooks": "src/hooks",
+    "lib": "src/lib",
+    "styles": "src/styles",
+    "theme": "src/themes"
+  },
+  "sourceRoot": "src",
+  "provenance": {
+    "src/styles/tokens.stylex.ts": {
+      "registryUrl": "https://ui.yopem.com/r",
+      "items": {
+        "base": "0.1.0"
+      },
+      "target": "@/styles/tokens.stylex.ts"
+    },
+    "src/styles/styles.css": {
+      "registryUrl": "https://ui.yopem.com/r",
+      "items": {
+        "base": "0.1.0"
+      },
+      "target": "@/styles/styles.css"
+    },
+    "src/lib/stylex.ts": {
+      "registryUrl": "https://ui.yopem.com/r",
+      "items": {
+        "base": "0.1.0"
+      },
+      "target": "@/lib/stylex.ts"
+    },
+    "src/components/ui/stack.tsx": {
+      "registryUrl": "https://ui.yopem.com/r",
+      "items": {
+        "stack": "0.1.0"
+      },
+      "target": "@/components/ui/stack.tsx"
+    },
+    "src/components/ui/text.tsx": {
+      "registryUrl": "https://ui.yopem.com/r",
+      "items": {
+        "text": "0.1.0"
+      },
+      "target": "@/components/ui/text.tsx"
+    },
+    "src/components/ui/heading.tsx": {
+      "registryUrl": "https://ui.yopem.com/r",
+      "items": {
+        "heading": "0.1.0"
+      },
+      "target": "@/components/ui/heading.tsx"
+    },
+    "src/components/ui/card.tsx": {
+      "registryUrl": "https://ui.yopem.com/r",
+      "items": {
+        "card": "0.1.0"
+      },
+      "target": "@/components/ui/card.tsx"
+    },
+    "src/components/ui/spinner.tsx": {
+      "registryUrl": "https://ui.yopem.com/r",
+      "items": {
+        "spinner": "0.1.0"
+      },
+      "target": "@/components/ui/spinner.tsx"
+    },
+    "src/components/ui/button.tsx": {
+      "registryUrl": "https://ui.yopem.com/r",
+      "items": {
+        "button": "0.1.0"
+      },
+      "target": "@/components/ui/button.tsx"
+    },
+    "src/components/icons/social.tsx": {
+      "registryUrl": "https://ui.yopem.com/r",
+      "items": {
+        "login-03": "0.1.0"
+      },
+      "target": "@/components/icons/social.tsx"
+    },
+    "src/components/ui/box.tsx": {
+      "registryUrl": "https://ui.yopem.com/r",
+      "items": {
+        "box": "0.1.0"
+      },
+      "target": "@/components/ui/box.tsx"
+    },
+    "src/components/ui/hstack.tsx": {
+      "registryUrl": "https://ui.yopem.com/r",
+      "items": {
+        "hstack": "0.1.0"
+      },
+      "target": "@/components/ui/hstack.tsx"
+    }
+  },
+  "importPrefix": "@"
+}
