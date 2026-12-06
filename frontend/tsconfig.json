@@ -10,8 +10,8 @@
     "paths": { "@/*": ["./src/*"] },
     "types": ["vite/client", "node"],
 
-  "noEmit": true,
-  "allowImportingTsExtensions": true
-},
-  "include": ["src", "vite.config.ts"]
+    "noEmit": true,
+    "allowImportingTsExtensions": true
+  },
+  "include": ["src", "vite.config.ts", "stylex-postcss.d.ts"]
 }

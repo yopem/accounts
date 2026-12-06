@@ -52,9 +52,14 @@ Laravel Go, Axum, Hono, and TanStack Start.
 ```sh
 cd frontend
 npm ci
+npm run format:check
+npm run lint
 npm run check
 npm run build
 ```
+
+Vite Plus reads the shared Yopem lint and format presets from `vite.config.ts`.
+The lint and format commands check the full frontend directory.
 
 Yopem UI components are installed from its registry. The brand logo and favicon
 are from `yopem/ui` at `80102f153338db6094741ea9c05df017223e049f`.

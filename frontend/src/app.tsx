@@ -1,18 +1,25 @@
-import { type ReactNode, useState } from "react";
-import type { Root } from "react-dom/client";
-import { GoogleIcon } from "@/components/icons/social";
-import { Box } from "@/components/ui/box";
-import { BrandLogo } from "@/components/ui/brand-logo";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Card, CardPanel } from "@/components/ui/card";
-import { HStack } from "@/components/ui/hstack";
-import { Heading } from "@/components/ui/heading";
-import { Stack } from "@/components/ui/stack";
-import { Text } from "@/components/ui/text";
-import { LoginScreen } from "./login-screen";
-import { authorize, googleSignIn, request, signedIn, signOut, skipConsent } from "./tinyauth";
+import { type ReactNode, useActionState } from "react"
 
-function Screen({ title, children }: { title: string; children: ReactNode }) {
+import { GoogleIcon } from "@/components/icons/social"
+import { Box } from "@/components/ui/box"
+import { BrandLogo } from "@/components/ui/brand-logo"
+import { Button, buttonVariants } from "@/components/ui/button"
+import { Card, CardPanel } from "@/components/ui/card"
+import { Heading } from "@/components/ui/heading"
+import { HStack } from "@/components/ui/hstack"
+import { Stack } from "@/components/ui/stack"
+import { Text } from "@/components/ui/text"
+
+import { LoginScreen } from "./login-screen"
+import { authorize, googleSignIn, getRequest, signOut } from "./tinyauth"
+
+export function Screen({
+  title,
+  children,
+}: {
+  title: string
+  children: ReactNode
+}) {
   return (
     <Box render={<main />}>
       <Stack>
@@ -30,52 +37,53 @@ function Screen({ title, children }: { title: string; children: ReactNode }) {
         </Card>
       </Stack>
     </Box>
-  );
+  )
 }
 
-function Action({
+export function Action({
   label,
   onAction,
   outline,
   children,
 }: {
-  label: string;
-  onAction: () => Promise<void>;
-  outline?: boolean;
-  children?: ReactNode;
+  label: string
+  onAction: () => Promise<void>
+  outline?: boolean
+  children?: ReactNode
 }) {
-  const [pending, setPending] = useState(false);
-  const [failed, setFailed] = useState(false);
-
   async function run() {
-    setPending(true);
-    setFailed(false);
     try {
-      await onAction();
+      await onAction()
+
+      return false
     } catch {
-      setFailed(true);
-      setPending(false);
+      return true
     }
   }
 
+  const [failed, submit, pending] = useActionState(run, false)
+
   return (
-    <>
-      <Button
-        type="button"
-        size={outline ? "lg" : undefined}
-        variant={outline ? "outline" : "default"}
-        disabled={pending}
-        onClick={run}
-      >
-        {children}
-        {label}
-      </Button>
-      {failed && <Text role="alert">Could not complete the request. Try again.</Text>}
-    </>
-  );
+    <form action={submit}>
+      <Stack>
+        <Button
+          type="submit"
+          size={outline ? "lg" : undefined}
+          variant={outline ? "outline" : "default"}
+          disabled={pending}
+        >
+          {children}
+          {label}
+        </Button>
+        {failed && (
+          <Text role="alert">Could not complete the request. Try again.</Text>
+        )}
+      </Stack>
+    </form>
+  )
 }
 
-function Login() {
+export function Login() {
   return (
     <LoginScreen>
       <Text>Use your Google account to sign in.</Text>
@@ -83,11 +91,13 @@ function Login() {
         <GoogleIcon />
       </Action>
     </LoginScreen>
-  );
+  )
 }
 
-function Consent() {
-  const cancel = request.loginPath.replace(/^\/login/, "/logout");
+export function Consent() {
+  const request = getRequest()
+  const cancel = request.loginPath.replace(/^\/login/, "/logout")
+
   return (
     <Screen title={`Continue to ${request.app}?`}>
       <Text>This app requests access to:</Text>
@@ -103,68 +113,27 @@ function Consent() {
         Cancel
       </a>
     </Screen>
-  );
+  )
 }
 
-function Logout() {
+export function Logout() {
   return (
     <Screen title="Sign out">
       <Text>Sign out of Yopem Accounts.</Text>
       <Action label="Sign out" onAction={signOut} />
     </Screen>
-  );
+  )
 }
 
-function ErrorScreen() {
+export function ErrorScreen() {
   return (
     <Screen title="Could not sign in">
-      <Text>Go back to your app and start again, or open the sign-in page.</Text>
+      <Text>
+        Go back to your app and start again, or open the sign-in page.
+      </Text>
       <a className={buttonVariants({ variant: "outline" })} href="/login">
         Go to sign in
       </a>
     </Screen>
-  );
-}
-
-export async function startApp(root: Root) {
-  const path = window.location.pathname;
-  if (path === "/login") {
-    root.render(<Login />);
-    return;
-  }
-  if (path === "/error" || path === "/unauthorized") {
-    root.render(<ErrorScreen />);
-    return;
-  }
-
-  root.render(
-    <Screen title="Yopem Accounts">
-      <Text role="status">Checking your session…</Text>
-    </Screen>,
-  );
-  try {
-    if (path === "/oidc/authorize") {
-      if (!request.oidc) {
-        root.render(<ErrorScreen />);
-        return;
-      }
-      if (request.forceLogin || !(await signedIn())) {
-        window.location.replace(request.loginPath);
-        return;
-      }
-      if (await skipConsent().catch(() => false)) {
-        await authorize();
-        return;
-      }
-      root.render(<Consent />);
-      return;
-    }
-    if (await signedIn()) {
-      root.render(<Logout />);
-      return;
-    }
-    window.location.replace(request.loginPath);
-  } catch {
-    root.render(<ErrorScreen />);
-  }
+  )
 }
