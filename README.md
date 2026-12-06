@@ -1,74 +1,68 @@
 # Yopem Auth
 
-A TypeScript authentication service that runs on [Bun](https://bun.com).
-[OpenAuth](https://openauth.js.org) handles Google OAuth sign-in. PostgreSQL
-stores users and OpenAuth data through [Drizzle ORM](https://orm.drizzle.team).
-[Zod](https://zod.dev) validates configuration and Google user data.
+Yopem Auth runs [Tinyauth](https://tinyauth.app/) as an OpenID Connect (OIDC)
+provider. Google signs users in. PostgreSQL stores Tinyauth sessions and
+OIDC data. The previous OpenAuth application is on the `openauth` branch.
 
-## Getting Started
+## Setup
 
-### Prerequisites
+You need Docker, a PostgreSQL database for Tinyauth, a Google OAuth web client,
+and an HTTPS reverse proxy for `auth.yopem.com`.
 
-- Bun `1.4.4-canary.1`
-- A PostgreSQL database
-- A Google Cloud project with an OAuth 2.0 web application client
+1. Build the image and make an environment file. Do not reuse the OpenAuth
+   database or environment file.
 
-### Installation
-
-```bash
-git clone https://github.com/yopem/auth.git
-cd auth
-bun install --frozen-lockfile
-```
-
-### Configuration
-
-1. Copy `.env.example` to `.env`. Set `DATABASE_URL`, `GOOGLE_CLIENT_ID`, and
-   `GOOGLE_CLIENT_SECRET`. Set `PORT=3999` for the examples below.
-2. In Google Cloud, add `http://localhost:3999/google/callback` as an authorized
-   redirect URI for local development. For production, add
-   `https://your-domain/google/callback` with your public domain.
-3. Apply the existing database migrations:
-
-   ```bash
-   bun run db:migrate
+   ```sh
+   docker build -t yopem-auth .
+   install -m 600 .env.example .env.tinyauth
    ```
 
-   If you change the database schema, run `bun run db:generate` to create a
-   migration before you apply it.
+2. In `.env.tinyauth`, set the PostgreSQL connection URL and the Google client
+   ID and secret. Use a database and login for Tinyauth. If the database uses
+   a private certificate authority, mount its CA certificate in the container
+   and set `sslrootcert` in the connection URL. Tinyauth applies its database
+   migrations at startup.
+3. In Google Cloud, register `https://auth.yopem.com/api/oauth/callback/google`
+   as an authorized redirect URI. If you use a different issuer hostname,
+   change both `TINYAUTH_APPURL` and the Google callback URL.
+4. Generate the Yopem OIDC client credentials:
 
-### Run the Application
+   ```sh
+   docker run --rm yopem-auth oidc create yopem
+   ```
 
-```bash
-bun run dev
+   Set the generated ID and secret in `.env.tinyauth`. Set
+   `TINYAUTH_OIDC_CLIENTS_YOPEM_TRUSTEDREDIRECTURIS` to the exact HTTPS callback
+   URL used by the backend that owns this client. Separate multiple URLs with
+   commas. Do not register these URLs with Google.
+
+## Run
+
+```sh
+docker volume create yopem-auth-data
+docker run -d --name yopem-auth --restart unless-stopped \
+  --env-file .env.tinyauth \
+  --mount type=volume,source=yopem-auth-data,target=/data \
+  -p 127.0.0.1:3999:3000 \
+  yopem-auth
 ```
 
-With `PORT=3999`, the service listens at `http://localhost:3999`.
+On the same host, set the HTTPS reverse proxy to forward `auth.yopem.com`
+to `http://127.0.0.1:3999`. If the proxy runs in a container, use a shared
+network and forward to `yopem-auth:3000` instead of publishing a port. Make
+sure Tinyauth can reach PostgreSQL from its container network.
 
-### Deploy
+Tinyauth creates OIDC signing keys in `/data` at startup. Keep the volume
+when you replace the container. Back up the volume and the database.
 
-Set the production environment variables and apply the database migrations
-before you start the service. To build and run the standalone executable:
+## Connect an application
 
-```bash
-bun run build
-bun run start
-```
-
-Build the Docker image before you create `.env`, or build from a clean checkout.
-The Dockerfile copies the build directory. Do not include secrets in it.
-
-```bash
-docker build -t yopem-auth .
-```
-
-Run the container from the repository root with your `.env` file. Set
-`DATABASE_URL` to a database address that the container can reach.
-
-```bash
-docker run --rm --env-file .env -e PORT=3999 -p 3999:3999 yopem-auth
-```
+Use `https://auth.yopem.com/.well-known/openid-configuration` for discovery.
+Use authorization code flow with PKCE and keep the OIDC client secret on the
+server. An application that expects OpenAuth tokens must change to OIDC before
+you switch the issuer in production.
 
 ## License
 
-[AGPL-3.0-or-later](LICENSE.md)
+[AGPL-3.0-or-later](LICENSE.md). The image uses the upstream
+[Tinyauth sources](https://github.com/tinyauthapp/tinyauth/tree/v5.2.0).

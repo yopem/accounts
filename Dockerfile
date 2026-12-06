@@ -1,29 +1,7 @@
-FROM oven/bun:alpine AS base
-RUN apk add --no-cache libc6-compat
-RUN apk update
+FROM ghcr.io/tinyauthapp/tinyauth:v5.2.0@sha256:220aa235c76393a73fece831d7ba967b8698d3907fd8e3c4c952f699c7b142a5
 
-# Install dependencies only when needed
-FROM base AS deps
-WORKDIR /app
-COPY package.json bun.lock ./
-RUN bun install --frozen-lockfile
+ENV TINYAUTH_ANALYTICS_ENABLED=false \
+    TINYAUTH_AUTH_SECURECOOKIE=true \
+    TINYAUTH_AUTH_SUBDOMAINSENABLED=false
 
-# Rebuild the source code only when needed
-FROM base AS builder
-WORKDIR /app
-COPY --from=deps /app/node_modules ./node_modules
-COPY . .
-RUN bun run build
-
-# Production image, copy all the files and run the app
-FROM base AS runner
-WORKDIR /app
-
-ENV APP_ENV production
-
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/start ./start
-
-EXPOSE 3999
-
-CMD ["./start"]
+USER tinyauth
