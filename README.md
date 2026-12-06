@@ -42,6 +42,11 @@ The gateway serves the sign-in, consent, sign-out, and error screens. It passes
 The frontend uses Tinyauth v5.2.0 UI endpoints. Before an upgrade, check Google
 sign-in, consent, sign-out, and OIDC discovery and signing keys.
 
+## Connect an app
+
+See [Sign in with Yopem Accounts](integrations/README.md) for Laravel for Rust,
+Laravel Go, Axum, Hono, and TanStack Start.
+
 ## Frontend
 
 ```sh
