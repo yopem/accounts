@@ -125,7 +125,10 @@ let routes = Router::new()
 ### Hono
 
 Use [`openid-client` v6][js-oidc] on the server in a runtime supported by that
-library. Register both [Hono routes][hono] and connect your server-side session
+library. Pass the expected state, nonce, and PKCE verifier to
+`authorizationCodeGrant`. Call [`enableNonRepudiationChecks`][js-oidc-jws]
+on the client configuration to verify the ID token signature at code exchange.
+Use the same settings for TanStack Start. Register both [Hono routes][hono] and connect your server-side session
 store. If you use Hono cookie helpers, keep only the opaque session ID in the
 cookie. Do not send provider tokens to a Hono client component.
 
@@ -166,5 +169,6 @@ export const Route = createFileRoute("/auth/callback")({
 [go-oauth]: https://pkg.go.dev/golang.org/x/oauth2
 [tower-sessions]: https://docs.rs/tower-sessions/
 [js-oidc]: https://github.com/panva/openid-client/tree/v6.9.1
+[js-oidc-jws]: https://github.com/panva/openid-client/blob/v6.9.1/docs/functions/enableNonRepudiationChecks.md
 [hono]: https://hono.dev/docs/api/routing
 [tanstack-server-routes]: https://tanstack.com/start/latest/docs/framework/react/guide/server-routes
