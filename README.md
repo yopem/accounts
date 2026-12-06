@@ -7,7 +7,7 @@ OIDC data. The previous OpenAuth application is on the `openauth` branch.
 ## Setup
 
 You need Docker, a PostgreSQL database for Tinyauth, a Google OAuth web client,
-and an HTTPS reverse proxy for `auth.yopem.com`.
+and an HTTPS reverse proxy for `accounts.yopem.com`.
 
 1. Build the image and make an environment file. Do not reuse the OpenAuth
    database or environment file.
@@ -22,7 +22,7 @@ and an HTTPS reverse proxy for `auth.yopem.com`.
    a private certificate authority, mount its CA certificate in the container
    and set `sslrootcert` in the connection URL. Tinyauth applies its database
    migrations at startup.
-3. In Google Cloud, register `https://auth.yopem.com/api/oauth/callback/google`
+3. In Google Cloud, register `https://accounts.yopem.com/api/oauth/callback/google`
    as an authorized redirect URI. If you use a different issuer hostname,
    change both `TINYAUTH_APPURL` and the Google callback URL.
 4. Generate the Yopem OIDC client credentials:
@@ -47,7 +47,7 @@ docker run -d --name yopem-auth --restart unless-stopped \
   yopem-auth
 ```
 
-On the same host, set the HTTPS reverse proxy to forward `auth.yopem.com`
+On the same host, set the HTTPS reverse proxy to forward `accounts.yopem.com`
 to `http://127.0.0.1:3999`. If the proxy runs in a container, use a shared
 network and forward to `yopem-auth:3000` instead of publishing a port. Make
 sure Tinyauth can reach PostgreSQL from its container network.
@@ -57,10 +57,17 @@ when you replace the container. Back up the volume and the database.
 
 ## Connect an application
 
-Use `https://auth.yopem.com/.well-known/openid-configuration` for discovery.
+Use `https://accounts.yopem.com/.well-known/openid-configuration` for discovery.
 Use authorization code flow with PKCE and keep the OIDC client secret on the
 server. An application that expects OpenAuth tokens must change to OIDC before
 you switch the issuer in production.
+
+## Login theme
+
+The Dockerfile builds the embedded frontend from pinned Tinyauth v5.2.0
+source. [`branding/login.patch`](branding/login.patch) applies the Yopem UI
+palette and removes manual language selection. Review and reapply this
+patch when you update Tinyauth.
 
 ## License
 
