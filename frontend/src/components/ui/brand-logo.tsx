@@ -1,5 +1,6 @@
-import { brandLogoPath } from "@/lib/brand-logo-path"
 import * as stylex from "@stylexjs/stylex"
+
+import { brandLogoPath } from "@/lib/brand-logo-path"
 
 export function BrandLogo() {
   return (

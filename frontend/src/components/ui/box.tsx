@@ -1,9 +1,11 @@
 "use client"
 
-import type { StyleXComponentProps } from "@/lib/stylex"
 import type { JSX } from "react"
 
 import { useRender } from "@base-ui/react/use-render"
+
+import type { StyleXComponentProps } from "@/lib/stylex"
+
 import { mergeStylexProps, stylexProps } from "@/lib/stylex"
 
 export type BoxElement = keyof JSX.IntrinsicElements
