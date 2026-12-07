@@ -5,9 +5,9 @@
   "scripts": {
     "build": "pnpm run check && vp build",
     "check": "tsrs --noEmit",
-    "lint": "vp lint .",
-    "format": "vp fmt .",
-    "format:check": "vp fmt --check ."
+    "lint": "vp lint src stylex-postcss.d.ts vite.config.ts",
+    "format": "vp fmt index.html package.json pnpm-workspace.yaml public src stylex-postcss.d.ts tsconfig.json ui.json vite.config.ts",
+    "format:check": "vp fmt --check index.html package.json pnpm-workspace.yaml public src stylex-postcss.d.ts tsconfig.json ui.json vite.config.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

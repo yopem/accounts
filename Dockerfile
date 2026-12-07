@@ -1,8 +1,8 @@
 FROM docker.io/library/node:24-alpine AS frontend
 WORKDIR /app
-COPY frontend/package.json frontend/pnpm-lock.yaml frontend/pnpm-workspace.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN corepack enable && pnpm install --frozen-lockfile
-COPY frontend/ ./
+COPY . ./
 RUN pnpm run format:check && pnpm run lint && pnpm run build
 
 FROM docker.io/library/caddy:2-alpine AS gateway

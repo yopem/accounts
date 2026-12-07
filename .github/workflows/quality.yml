@@ -12,15 +12,11 @@ permissions:
 jobs:
   frontend:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend
     steps:
       - uses: actions/checkout@v4
       - uses: voidzero-dev/setup-vp@v1.22.0
         with:
           node-version: '24'
-          working-directory: frontend
           cache: true
           run-install: false
       - run: vp install --frozen-lockfile
