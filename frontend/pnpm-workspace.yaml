@@ -1,0 +1,6 @@
+overrides:
+  "@yopem/oxlint-config>@yopem/eslint-plugin": ^0.1.0
+  vite: "npm:@voidzero-dev/vite-plus-core@8.3.8001"
+
+allowBuilds:
+  fsevents: true

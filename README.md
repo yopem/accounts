@@ -47,16 +47,19 @@ Laravel Go, Axum, Hono, and TanStack Start.
 
 ## Frontend
 
+Install [Vite+](https://viteplus.dev/guide/). `vp install` uses the pnpm
+version in `frontend/package.json`.
+
 ```sh
 cd frontend
-npm ci
-npm run format:check
-npm run lint
-npm run check
-npm run build
+vp install --frozen-lockfile
+vp run format:check
+vp run lint
+vp run check
+vp run build
 ```
 
-Vite Plus reads the shared Yopem lint and format presets from `vite.config.ts`.
+Vite+ reads the shared Yopem lint and format presets from `vite.config.ts`.
 The lint and format commands check the full frontend directory.
 
 Yopem UI components are installed from its registry. The brand logo and favicon
