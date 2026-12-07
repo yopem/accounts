@@ -1,28 +1,104 @@
 # Sign in with Yopem Accounts
 
-Use Yopem Accounts as an OpenID Connect (OIDC) provider. Your app talks to
-`accounts.yopem.com`, not Google. Yopem Accounts uses stock Tinyauth to sign
-users in. Each app creates and checks its own session.
+Use this guide to add **Sign in with Yopem Accounts** to a server-backed app.
+Yopem Accounts is the app's OpenID Connect (OIDC) provider. It uses Tinyauth to
+sign users in with Google. Your app registers with Yopem Accounts, not Google.
+It creates its own session and controls access to its own resources.
 
-## Register an app
+If you operate the issuer, see the [deployment guide](../README.md) instead. A
+browser-only app needs a backend to use the confidential client in this guide.
 
-1. Ask the Yopem Accounts operator for a confidential OIDC client. Use a
-   separate client for each app and environment. Give the operator the exact
-   callback URL, for example `https://todo.yopem.com/auth/callback`.
-2. Store the issuer, client ID, client secret, and callback URL in server
-   configuration. Do not put the secret in a browser bundle or a public
-   environment variable. Keep the app's session key separate.
-3. Load the provider metadata from the fixed issuer URL. Cache the metadata and
-   let the OIDC library refresh signing keys on rotation.
+## Start here
+
+1. In the client app, find the server routes, session store, login guard, logout
+   handler, and local user model. Reuse them. Keep permissions in the app.
+2. Select the app environment and its public callback URL. Use the framework
+   notes below to find where to add the two routes.
+3. Check the client app's existing `.env` and server environment for OIDC
+   settings. Reuse a matching registration. Then implement the flow and run the
+   staging checks before you enable sign-in in production.
+
+## Register and configure the client
+
+Use a **confidential OIDC client** for each app and environment. Before you ask
+the Yopem Accounts operator, check the client app's `.env` and secret store. If
+you have access to the issuer's configuration, also check for an existing
+registration for this app and environment. Reuse it if the credentials are
+available and the callback is on its allowlist. Do not ask for a new client or
+for a copy of the issuer's `.env`.
+
+If you cannot complete the setup with the configuration you can access, ask the
+operator only for what is missing. Give the app name, environment, and exact
+public callback URL, for example `https://todo.yopem.com/auth/callback`. The
+scheme, host, port, path, and trailing slash must match. Use a separate
+registration with the exact development callback for local development.
+
+### Issuer environment: Tinyauth operator
+
+The operator uses `oidc create` to generate a client ID and secret and adds the
+registration to the issuer environment. The root
+[`.env.example`](../.env.example) is the template for the issuer, not for the
+client app. See the official
+[Tinyauth environment reference](https://tinyauth.app/docs/reference/configuration/#tab-panel-0-0)
+and
+[OIDC client registration guide](https://tinyauth.app/docs/guides/oidc/#tinyauth-configuration).
+
+| Tinyauth variable in `.env.example`               | Value                                                            |
+| ------------------------------------------------- | ---------------------------------------------------------------- |
+| `TINYAUTH_APPURL`                                 | Public issuer URL. Production uses `https://accounts.yopem.com`. |
+| `TINYAUTH_OIDC_CLIENTS_YOPEM_CLIENTID`            | Client ID from `oidc create`.                                    |
+| `TINYAUTH_OIDC_CLIENTS_YOPEM_CLIENTSECRET`        | Client secret from `oidc create`.                                |
+| `TINYAUTH_OIDC_CLIENTS_YOPEM_NAME`                | App name shown on the consent screen.                            |
+| `TINYAUTH_OIDC_CLIENTS_YOPEM_TRUSTEDREDIRECTURIS` | The app's allowed callback URLs.                                 |
+
+`YOPEM` is the registration name in the template. Use a distinct registration
+name for each app and environment. `TINYAUTH_OAUTH_PROVIDERS_GOOGLE_REDIRECTURL`
+is the callback from Google to the issuer, not the callback from the issuer to
+the client app.
+
+### Client app environment: integration agent
+
+Check the client app's `.env`, tracked `.env.example`, and server configuration
+loader first. Keep working settings. For a new integration, use the Tinyauth
+names below in the app's server configuration loader and tracked `.env.example`.
+Leave the credentials empty in the tracked file.
 
 ```dotenv
-YOPEM_OIDC_ISSUER=https://accounts.yopem.com
-YOPEM_OIDC_CLIENT_ID=replace-me
-YOPEM_OIDC_CLIENT_SECRET=server-only-secret
-YOPEM_OIDC_REDIRECT_URI=https://todo.yopem.com/auth/callback
+TINYAUTH_APPURL=https://accounts.yopem.com
+TINYAUTH_OIDC_CLIENTS_YOPEM_CLIENTID=
+TINYAUTH_OIDC_CLIENTS_YOPEM_CLIENTSECRET=
+TINYAUTH_OIDC_REDIRECTURI=https://todo.yopem.com/auth/callback
 ```
 
-Use these live endpoints through discovery:
+Replace `YOPEM` in the credential variable names with the app's registration
+name. `TINYAUTH_OIDC_REDIRECTURI` is a client-app setting, not a Tinyauth issuer
+option. Set it to one URL from the issuer's `TRUSTEDREDIRECTURIS` list. Do not
+copy the full list into the app's callback setting.
+
+1. Set the issuer to `https://accounts.yopem.com` for production. For another
+   environment, use its operator-provided issuer URL.
+2. Keep the configured client ID and secret if they are for this app and
+   environment. If you have access to a matching issuer registration, use its
+   client ID and secret to fill missing settings. Do not use another app's
+   credentials, copy the full issuer `.env`, or print secret values.
+3. Set one callback URL for this app environment. It must match an entry in the
+   registration's Tinyauth allowlist. Keep the app's session key separate.
+4. Put local values in the client app's ignored `.env`, or use its local secret
+   store. Use the deployment's secret store in production. Before adding real
+   credentials to `.env`, confirm from the client app root that
+   `git check-ignore .env` prints `.env` and `git ls-files -- .env` prints
+   nothing.
+5. Check the **server's effective environment**, not only the file. Require all
+   four settings to be present and nonempty. Check the issuer against discovery
+   and the callback against the registered URL. Report missing variable names,
+   not values. Keep the client secret out of browser bundles and logs.
+
+## Discover the provider
+
+Load metadata from the configured issuer, never from a request parameter.
+Require the metadata's `issuer` to equal the configured issuer exactly. Cache
+metadata and let the OIDC library refresh signing keys when they rotate. Use the
+discovered endpoints in code; this table is for reference.
 
 | Endpoint  | URL                                                           |
 | --------- | ------------------------------------------------------------- |
@@ -32,50 +108,89 @@ Use these live endpoints through discovery:
 | UserInfo  | `https://accounts.yopem.com/api/oidc/userinfo`                |
 | JWKS      | `https://accounts.yopem.com/.well-known/jwks.json`            |
 
-The issuer does not advertise PKCE methods in discovery. Tinyauth v5.2.0 [checks
-the verifier when a challenge is sent][pkce]. Send S256 explicitly. Do not turn
-PKCE off to work around the missing metadata.
+Check discovery before you implement the callback. This request needs no client
+credentials. With `curl` and `jq`, it should print `true` and exit with status
+0:
+
+```sh
+issuer=https://accounts.yopem.com
+curl -fsS "$issuer/.well-known/openid-configuration" |
+  jq -e --arg issuer "$issuer" '
+    .issuer == $issuer and
+    ([.authorization_endpoint, .token_endpoint, .jwks_uri] |
+      all(type == "string" and startswith($issuer + "/")))'
+```
+
+Discovery lists `client_secret_basic` and `client_secret_post` for the token
+endpoint. Use one of these methods through the OIDC library. The issuer does not
+advertise PKCE methods. Tinyauth v5.2.0 [checks the verifier when a challenge is
+sent][pkce]. Configure the client to send S256 explicitly rather than letting
+missing metadata disable PKCE.
 
 ## Implement two server routes
 
 ### `GET /auth/login`
 
-Generate random `state`, `nonce`, and a PKCE verifier. Save them as a
-short-lived, single-use transaction tied to the browser's app session. Save only
-a validated app-local return path. Redirect the browser to the discovered
-authorization endpoint with these parameters:
+Allow requests without an authenticated app session. Generate independent random
+values for `state`, `nonce`, and the PKCE verifier with the OIDC library or a
+cryptographic random source. `state` binds the callback to the browser's login
+attempt. `nonce` binds the ID token to that attempt. The PKCE verifier binds the
+code exchange to the app that started the attempt.
+
+Store these values on the server as a short-lived, single-use transaction tied
+to the browser's pre-login session. Store the validated return path with the
+transaction. Accept only paths on the app's own origin; use a fixed default if
+the input is absent or invalid. Use the verifier to derive the S256 challenge,
+then redirect the browser to the discovered authorization endpoint with these
+parameters:
 
 - `response_type=code`
 - `scope=openid profile email` (omit scopes the app does not need)
 - `client_id` and the exact `redirect_uri`
 - `state`, `nonce`, `code_challenge`, and `code_challenge_method=S256`
 
-On protected browser routes, start this flow when the app has no session. For
-JSON APIs, return `401` instead of redirecting API callers to a sign-in page.
 Leave `prompt` unset for normal sign-in. An existing issuer session can avoid a
 trip to Google, but a new client can still require consent.
 
 ### `GET /auth/callback`
 
-1. Match and consume the browser's transaction. Reject missing, mismatched,
-   expired, or reused state. Handle provider errors without logging tokens,
-   authorization codes, or secrets.
-2. Exchange the code on the server. Send the same redirect URI and the PKCE
-   verifier. Authenticate the client with its secret using a method from
-   discovery.
-3. Use an OIDC library to verify the ID token's signature against the issuer
-   JWKS, exact issuer, audience, expiry, and nonce. Use `sub` from the verified
-   ID token. If you call UserInfo, verify that its `sub` matches the ID token.
-4. Find or create the local account by `(iss, sub)`. Treat email and display
-   name as profile fields, not account keys. Tinyauth can issue different
-   subjects to different clients; do not use `sub` as a cross-app account ID.
-5. Create the app session with a fresh ID. Use a host-only cookie with `Secure`,
-   `HttpOnly`, and `SameSite=Lax`. Redirect to the saved app-local path. Keep
-   tokens server-side. If you only need sign-in, do not store refresh tokens.
+Keep the callback outside the authenticated route group, but give it access to
+the same session store as the login route.
 
-Register logout as a `POST` in your app and use its CSRF protection. App logout
-only clears that app's session. The issuer does not advertise an OIDC
-end-session endpoint; do not assume that logout clears other app sessions.
+1. Match `state` to the transaction in this browser's session. Reject missing,
+   mismatched, expired, or reused state. Consume a matched transaction once,
+   before you exchange the code. On denial or failure, show a safe error and
+   offer a new sign-in attempt. Keep tokens, codes, and secrets out of logs,
+   including request logs for the callback URL.
+2. Exchange the code on the server. Send the same redirect URI and the stored
+   PKCE verifier. Authenticate the client with its configured secret.
+3. Require an ID token. Use an OIDC library to verify its signature with the
+   issuer's JWKS and check the exact issuer, app client ID as audience, expiry,
+   and stored nonce. If you call UserInfo for profile data, require its `sub` to
+   match the verified ID token's `sub`.
+4. Find the local account by the verified `(iss, sub)` pair. Create a new
+   account only if the app's enrollment policy allows it. Email and display name
+   are profile fields, not account keys. Tinyauth uses pairwise subjects:
+   different clients can receive different `sub` values for the same user. Plan
+   an explicit account mapping before you replace a client or migrate existing
+   users. Do not silently link accounts by email.
+5. Issue a fresh app session ID and invalidate the pre-login session ID. Use a
+   host-only cookie (omit `Domain`) with `Secure`, `HttpOnly`, and
+   `SameSite=Lax`. Redirect to the saved app-local path, not a callback query
+   parameter. Keep provider tokens on the server. If you only need sign-in,
+   discard the provider tokens after you finish the callback.
+
+## Protect routes and sign out
+
+Check the app session on protected server routes. If it is missing, start the
+sign-in flow for browser pages and return `401` for JSON APIs. Apply the app's
+authorization rules to protected pages, actions, and APIs. An ID token is not an
+app session or an API credential.
+
+Use a CSRF-protected `POST` for app logout. Invalidate the app session and clear
+its cookie. App logout does not clear the issuer session or other app sessions.
+The issuer has no advertised OIDC end-session endpoint. A user who signs in
+again can reuse the active issuer session.
 
 ## Connect the routes to your framework
 
@@ -154,14 +269,34 @@ export const Route = createFileRoute("/auth/callback")({
 
 ## Check before you ship
 
-- Sign in through Google and verify that the app creates its own session.
-- Open a protected page in a second app in the same browser. Verify that it
-  redirects through Yopem Accounts without returning to Google. Check whether a
-  first-time consent screen appears for that app.
-- Check rejected callbacks, wrong state and nonce, a wrong PKCE verifier, and
-  reuse of a code. None should create a local session.
-- Sign out of one app and check that it clears its app session. Test issuer
-  logout separately if your deployment exposes it.
+Use a registered staging client, a test account, and a fresh browser profile.
+Use a second registered app in the same profile to check issuer session reuse.
+Record the environment and results without cookies, tokens, codes, or secrets.
+
+- **First sign-in:** Open a protected page when signed out. Complete Google
+  sign-in and consent if shown. The app creates a new session and returns to the
+  original local path.
+- **Second app:** Open a protected page in the second app. It goes through Yopem
+  Accounts and skips Google if the issuer session is active. The issuer can
+  still ask for consent. The second app creates its own session.
+- **Rejected callbacks:** Deny consent and check missing, wrong, expired, and
+  reused state. In staging tests, also check a reused code, a wrong PKCE
+  verifier, and an ID token with a wrong nonce. No case creates an app session.
+- **Route guards:** Call a protected JSON API without a session. Expect `401`,
+  not a redirect. Start login with an external return URL. Expect the app to use
+  its local default.
+- **Sign-out:** Sign out of one app. Its old session no longer grants access.
+  The second app stays signed in.
+
+### Troubleshoot sign-in
+
+| Symptom                                               | Check first                                                                                                                                    |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Yopem Accounts rejects the redirect URI.              | Compare the app's configured public callback with the operator's allowlist. Check HTTPS and proxy headers if the app constructs URLs.          |
+| The callback cannot find its transaction.             | Check that both routes use the same session middleware and store. Check that the callback host matches the host that set the pre-login cookie. |
+| The token endpoint rejects client authentication.     | Check the client ID, secret, and authentication method for this environment. Use a new login attempt after a failed exchange.                  |
+| The app rejects the ID token.                         | Check the configured issuer and client ID, server time, signing keys, and stored nonce. Keep verification enabled.                             |
+| The app returns to login after a successful callback. | Check that the browser receives the new session cookie and that the route guard reads the same app session store.                              |
 
 [pkce]:
   https://github.com/tinyauthapp/tinyauth/blob/v5.2.0/internal/controller/oidc_controller.go
