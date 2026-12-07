@@ -4,3 +4,4 @@ overrides:
 
 allowBuilds:
   fsevents: true
+  lefthook: true

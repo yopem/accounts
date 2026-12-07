@@ -1,0 +1,17 @@
+pre-commit:
+  commands:
+    lint:
+      glob: "*.{js,mjs,ts,tsx}"
+      run: vp lint {staged_files}
+    format:
+      glob: "*.{css,html,js,json,md,mjs,toml,ts,tsx,yml}"
+      run: vp fmt {staged_files}
+
+pre-push:
+  commands:
+    lint:
+      glob: "*.{js,mjs,ts,tsx}"
+      run: vp lint {push_files}
+    format-check:
+      glob: "*.{css,html,js,json,md,mjs,toml,ts,tsx,yml}"
+      run: vp fmt --check {push_files}
