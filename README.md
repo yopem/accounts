@@ -2,9 +2,9 @@
 
 Yopem Accounts serves a Yopem UI frontend and uses the stock
 [Tinyauth](https://tinyauth.app/) binary for Google sign-in, sessions, and
-OpenID Connect (OIDC). One container runs Caddy and one Tinyauth process.
-The image does not patch or rebuild Tinyauth.
-The previous OpenAuth application is on the `openauth` branch.
+OpenID Connect (OIDC). One container runs Caddy and one Tinyauth process. The
+image does not patch or rebuild Tinyauth. The previous OpenAuth application is
+on the `openauth` branch.
 
 ## Setup
 
@@ -17,7 +17,8 @@ https://accounts.yopem.com/api/oauth/callback/google
 
 1. Copy `.env.example` to a private environment file. Set the PostgreSQL
    connection URL, Google credentials, and the exact callback for each OIDC
-   client. Generate a client ID and secret with Tinyauth's `oidc create` command.
+   client. Generate a client ID and secret with Tinyauth's `oidc create`
+   command.
 2. Build and start the application:
 
    ```sh
@@ -32,12 +33,12 @@ https://accounts.yopem.com/api/oauth/callback/google
 
 3. Route HTTPS to port `3000` of the existing Dokploy application. Keep the
    database, environment variables, and `/data` volume when replacing the
-   container. Do not expose port `3001`: Tinyauth listens there on loopback.
-   Do not run two issuers with write access to the same `/data` volume.
+   container. Do not expose port `3001`: Tinyauth listens there on loopback. Do
+   not run two issuers with write access to the same `/data` volume.
 
 The gateway serves the sign-in, consent, sign-out, and error screens. It passes
-`/authorize`, `/api/*`, and `/.well-known/*` to Tinyauth on the same origin.
-The frontend uses Tinyauth v5.2.0 UI endpoints. Before an upgrade, check Google
+`/authorize`, `/api/*`, and `/.well-known/*` to Tinyauth on the same origin. The
+frontend uses Tinyauth v5.2.0 UI endpoints. Before an upgrade, check Google
 sign-in, consent, sign-out, and OIDC discovery and signing keys.
 
 ## Connect an app
@@ -47,8 +48,8 @@ Laravel Go, Axum, Hono, and TanStack Start.
 
 ## Frontend
 
-Install [Vite+](https://viteplus.dev/guide/). `vp install` uses the pnpm
-version in `package.json`. Run these commands from the repository root:
+Install [Vite+](https://viteplus.dev/guide/). `vp install` uses the pnpm version
+in `package.json`. Run these commands from the repository root:
 
 ```sh
 vp install --frozen-lockfile
