@@ -14,15 +14,15 @@ session and access rules.
 
 ### Consent and sign-out
 
-Review the access a connected app requests. Sign out of Yopem Accounts from
-its own sign-out screen.
+Review the access a connected app requests. Sign out of Yopem Accounts from its
+own sign-out screen.
 
 ## Tech Stack
 
 - **Frontend**: React, TypeScript, Yopem UI, and StyleX
 - **Identity provider**: Tinyauth v5.2.0 with Google OAuth and OpenID Connect
-- **Gateway**: Caddy serves the frontend and passes `/authorize`, `/api/*`,
-  and `/.well-known/*` to Tinyauth on the same origin.
+- **Gateway**: Caddy serves the frontend and passes `/authorize`, `/api/*`, and
+  `/.well-known/*` to Tinyauth on the same origin.
 - **Database**: PostgreSQL
 - **Build and deployment**: Vite+, pnpm, and Docker
 
@@ -61,7 +61,8 @@ vp run build
    OAuth callback for the Yopem deployment. If you use a different host,
    register its exact HTTPS callback instead.
 2. Copy `.env.example` to `.env` if it does not already exist. Set the values
-   below. Generate the client ID and secret with Tinyauth's `oidc create` command.
+   below. Generate the client ID and secret with Tinyauth's `oidc create`
+   command.
 
    ```sh
    image=ghcr.io/tinyauthapp/tinyauth:v5.2.0@sha256:220aa235c76393a73fece831d7ba967b8698d3907fd8e3c4c952f699c7b142a5
@@ -78,22 +79,22 @@ vp run build
      -p 127.0.0.1:3000:3000 yopem-accounts
    ```
 
-4. Route HTTPS to port `3000`. When you replace the existing Dokploy
-   container, keep the database, environment variables, and `/data` volume.
-   Do not expose port `3001`: Tinyauth listens there on loopback. Do not run
-   two issuers with write access to the same `/data` volume.
+4. Route HTTPS to port `3000`. When you replace the existing Dokploy container,
+   keep the database, environment variables, and `/data` volume. Do not expose
+   port `3001`: Tinyauth listens there on loopback. Do not run two issuers with
+   write access to the same `/data` volume.
 
 ## Environment Variables
 
-Keep `.env` out of Git. See [`.env.example`](.env.example) for all
-variable names and example values.
+Keep `.env` out of Git. See [`.env.example`](.env.example) for all variable
+names and example values.
 
-| Variables | Purpose |
-| --- | --- |
-| `TINYAUTH_APPURL` | Public HTTPS origin of the issuer. |
-| `TINYAUTH_DATABASE_DRIVER`, `TINYAUTH_DATABASE_PATH` | PostgreSQL driver and connection URL. |
-| `TINYAUTH_OAUTH_PROVIDERS_GOOGLE_*` | Google client ID, secret, and callback URL. |
-| `TINYAUTH_OIDC_CLIENTS_YOPEM_*` | Client ID, secret, display name, and exact allowed callback URLs. |
+| Variables                                            | Purpose                                                           |
+| ---------------------------------------------------- | ----------------------------------------------------------------- |
+| `TINYAUTH_APPURL`                                    | Public HTTPS origin of the issuer.                                |
+| `TINYAUTH_DATABASE_DRIVER`, `TINYAUTH_DATABASE_PATH` | PostgreSQL driver and connection URL.                             |
+| `TINYAUTH_OAUTH_PROVIDERS_GOOGLE_*`                  | Google client ID, secret, and callback URL.                       |
+| `TINYAUTH_OIDC_CLIENTS_YOPEM_*`                      | Client ID, secret, display name, and exact allowed callback URLs. |
 
 ## Usage
 
@@ -109,12 +110,12 @@ sign-in, consent, sign-out, OIDC discovery, and signing keys.
 
 ## Available Commands
 
-| Command | Purpose |
-| --- | --- |
-| `vp run format:check` | Check frontend formatting. |
-| `vp run lint` | Check frontend lint rules. |
-| `vp run check` | Check TypeScript types. |
-| `vp run build` | Check types and build the frontend. |
+| Command               | Purpose                             |
+| --------------------- | ----------------------------------- |
+| `vp run format:check` | Check frontend formatting.          |
+| `vp run lint`         | Check frontend lint rules.          |
+| `vp run check`        | Check TypeScript types.             |
+| `vp run build`        | Check types and build the frontend. |
 
 Vite+ reads the shared Yopem lint and format presets from `vite.config.ts`.
 Yopem UI components come from its registry. The logo and favicon come from
