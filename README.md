@@ -1,68 +1,124 @@
 # Yopem Accounts
 
-Yopem Accounts serves a Yopem UI frontend and uses the stock
-[Tinyauth](https://tinyauth.app/) binary for Google sign-in, sessions, and
-OpenID Connect (OIDC). One container runs Caddy and one Tinyauth process. The
-image does not patch or rebuild Tinyauth. The previous OpenAuth application is
-on the `openauth` branch.
+Sign in to Yopem apps with a Google account. Yopem Accounts uses the stock
+[Tinyauth](https://tinyauth.app/) binary to provide OpenID Connect (OIDC).
 
-## Setup
+![Yopem Accounts sign-in screen](./preview.png)
 
-Use Docker, a PostgreSQL database, a Google OAuth web client, and an HTTPS
-reverse proxy for `accounts.yopem.com`. Register this Google callback:
+## Features
 
-```text
-https://accounts.yopem.com/api/oauth/callback/google
+### Google sign-in
+
+Use one Google account to sign in to connected apps. Each app manages its own
+session and access rules.
+
+### Consent and sign-out
+
+Review the access a connected app requests. Sign out of Yopem Accounts from
+its own sign-out screen.
+
+## Tech Stack
+
+- **Frontend**: React, TypeScript, Yopem UI, and StyleX
+- **Identity provider**: Tinyauth v5.2.0 with Google OAuth and OpenID Connect
+- **Gateway**: Caddy serves the frontend and passes `/authorize`, `/api/*`,
+  and `/.well-known/*` to Tinyauth on the same origin.
+- **Database**: PostgreSQL
+- **Build and deployment**: Vite+, pnpm, and Docker
+
+One container runs Caddy and Tinyauth. The image does not patch or rebuild
+Tinyauth. The previous OpenAuth application is on the `openauth` branch.
+
+## Prerequisites
+
+### For Local Development
+
+- [Vite+](https://viteplus.dev/guide/), which uses the pnpm version in
+  `package.json`
+
+### For Docker Setup
+
+- Docker and a PostgreSQL database
+- A Google OAuth web client and an HTTPS reverse proxy
+
+## Installation
+
+```sh
+git clone https://github.com/yopem/accounts.git
+cd accounts
 ```
 
-1. Copy `.env.example` to a private environment file. Set the PostgreSQL
-   connection URL, Google credentials, and the exact callback for each OIDC
-   client. Generate a client ID and secret with Tinyauth's `oidc create`
-   command.
-2. Build and start the application:
+### Local Development Setup
+
+```sh
+vp install --frozen-lockfile
+vp run build
+```
+
+### Docker Setup
+
+1. Register `https://accounts.yopem.com/api/oauth/callback/google` as the Google
+   OAuth callback for the Yopem deployment. If you use a different host,
+   register its exact HTTPS callback instead.
+2. Copy `.env.example` to `.env` if it does not already exist. Set the values
+   below. Generate the client ID and secret with Tinyauth's `oidc create` command.
 
    ```sh
    image=ghcr.io/tinyauthapp/tinyauth:v5.2.0@sha256:220aa235c76393a73fece831d7ba967b8698d3907fd8e3c4c952f699c7b142a5
    docker run --rm "$image" oidc create yopem
+   ```
+
+3. Build and start the application:
+
+   ```sh
    docker build -t yopem-accounts .
    docker volume create yopem-accounts-tinyauth-data
    docker run -d --name yopem-accounts \
-     --env-file ./tinyauth.env -v yopem-accounts-tinyauth-data:/data \
+     --env-file ./.env -v yopem-accounts-tinyauth-data:/data \
      -p 127.0.0.1:3000:3000 yopem-accounts
    ```
 
-3. Route HTTPS to port `3000` of the existing Dokploy application. Keep the
-   database, environment variables, and `/data` volume when replacing the
-   container. Do not expose port `3001`: Tinyauth listens there on loopback. Do
-   not run two issuers with write access to the same `/data` volume.
+4. Route HTTPS to port `3000`. When you replace the existing Dokploy
+   container, keep the database, environment variables, and `/data` volume.
+   Do not expose port `3001`: Tinyauth listens there on loopback. Do not run
+   two issuers with write access to the same `/data` volume.
 
-The gateway serves the sign-in, consent, sign-out, and error screens. It passes
-`/authorize`, `/api/*`, and `/.well-known/*` to Tinyauth on the same origin. The
-frontend uses Tinyauth v5.2.0 UI endpoints. Before an upgrade, check Google
-sign-in, consent, sign-out, and OIDC discovery and signing keys.
+## Environment Variables
 
-## Connect an app
+Keep `.env` out of Git. See [`.env.example`](.env.example) for all
+variable names and example values.
+
+| Variables | Purpose |
+| --- | --- |
+| `TINYAUTH_APPURL` | Public HTTPS origin of the issuer. |
+| `TINYAUTH_DATABASE_DRIVER`, `TINYAUTH_DATABASE_PATH` | PostgreSQL driver and connection URL. |
+| `TINYAUTH_OAUTH_PROVIDERS_GOOGLE_*` | Google client ID, secret, and callback URL. |
+| `TINYAUTH_OIDC_CLIENTS_YOPEM_*` | Client ID, secret, display name, and exact allowed callback URLs. |
+
+## Usage
+
+### Connect an app
 
 See [Sign in with Yopem Accounts](integrations/README.md) for Laravel for Rust,
 Laravel Go, Axum, Hono, and TanStack Start.
 
-## Frontend
+### Verify a deployment
 
-Install [Vite+](https://viteplus.dev/guide/). `vp install` uses the pnpm version
-in `package.json`. Run these commands from the repository root:
+The frontend uses Tinyauth v5.2.0 UI endpoints. Before an upgrade, check Google
+sign-in, consent, sign-out, OIDC discovery, and signing keys.
 
-```sh
-vp install --frozen-lockfile
-vp run format:check
-vp run lint
-vp run check
-vp run build
-```
+## Available Commands
+
+| Command | Purpose |
+| --- | --- |
+| `vp run format:check` | Check frontend formatting. |
+| `vp run lint` | Check frontend lint rules. |
+| `vp run check` | Check TypeScript types. |
+| `vp run build` | Check types and build the frontend. |
 
 Vite+ reads the shared Yopem lint and format presets from `vite.config.ts`.
-
-Yopem UI components are installed from its registry. The brand logo and favicon
-are from `yopem/ui` at `80102f153338db6094741ea9c05df017223e049f`.
+Yopem UI components come from its registry. The logo and favicon come from
+`yopem/ui` at `80102f153338db6094741ea9c05df017223e049f`.
 
 ## License
 
