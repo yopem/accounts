@@ -33,7 +33,7 @@ public callback URL, for example `https://todo.yopem.com/auth/callback`. The
 scheme, host, port, path, and trailing slash must match. Use a separate
 registration with the exact development callback for local development.
 
-### Issuer environment: Tinyauth operator
+### Issuer environment
 
 The operator uses `oidc create` to generate a client ID and secret and adds the
 registration to the issuer environment. The root
@@ -43,37 +43,36 @@ client app. See the official
 and
 [OIDC client registration guide](https://tinyauth.app/docs/guides/oidc/#tinyauth-configuration).
 
-| Tinyauth variable in `.env.example`               | Value                                                            |
-| ------------------------------------------------- | ---------------------------------------------------------------- |
-| `TINYAUTH_APPURL`                                 | Public issuer URL. Production uses `https://accounts.yopem.com`. |
-| `TINYAUTH_OIDC_CLIENTS_YOPEM_CLIENTID`            | Client ID from `oidc create`.                                    |
-| `TINYAUTH_OIDC_CLIENTS_YOPEM_CLIENTSECRET`        | Client secret from `oidc create`.                                |
-| `TINYAUTH_OIDC_CLIENTS_YOPEM_NAME`                | App name shown on the consent screen.                            |
-| `TINYAUTH_OIDC_CLIENTS_YOPEM_TRUSTEDREDIRECTURIS` | The app's allowed callback URLs.                                 |
+| Variable in `.env.example`           | Value                                                            |
+| ------------------------------------ | ---------------------------------------------------------------- |
+| `APP_URL`                            | Public issuer URL. Production uses `https://accounts.yopem.com`. |
+| `OIDC_CLIENTS_CLIENT_ID`             | Client ID from `oidc create`.                                    |
+| `OIDC_CLIENTS_CLIENT_SECRET`         | Client secret from `oidc create`.                                |
+| `OIDC_CLIENTS_NAME`                  | App name shown on the consent screen.                            |
+| `OIDC_CLIENTS_TRUSTED_REDIRECT_URIS` | The app's allowed callback URLs.                                 |
 
-`YOPEM` is the registration name in the template. Use a distinct registration
-name for each app and environment. `TINYAUTH_OAUTH_PROVIDERS_GOOGLE_REDIRECTURL`
-is the callback from Google to the issuer, not the callback from the issuer to
-the client app.
+Use `OIDC_CLIENTS_DEV_*` for the development registration. The start script maps
+both sets of variables to the issuer configuration.
+`TINYAUTH_OAUTH_PROVIDERS_GOOGLE_REDIRECTURL` is the callback from Google to the
+issuer, not the callback from the issuer to the client app.
 
 ### Client app environment: integration agent
 
 Check the client app's `.env`, tracked `.env.example`, and server configuration
-loader first. Keep working settings. For a new integration, use the Tinyauth
-names below in the app's server configuration loader and tracked `.env.example`.
-Leave the credentials empty in the tracked file.
+loader first. For a new integration, use the names below in the app's server
+configuration loader and tracked `.env.example`.
+
+Leave credentials empty in `.env.example`.
 
 ```dotenv
-TINYAUTH_APPURL=https://accounts.yopem.com
-TINYAUTH_OIDC_CLIENTS_YOPEM_CLIENTID=
-TINYAUTH_OIDC_CLIENTS_YOPEM_CLIENTSECRET=
-TINYAUTH_OIDC_REDIRECTURI=https://todo.yopem.com/auth/callback
+OIDC_ISSUER_URL=https://accounts.yopem.com
+OIDC_CLIENTS_CLIENT_ID=
+OIDC_CLIENTS_CLIENT_SECRET=
+OIDC_REDIRECT_URI=https://todo.yopem.com/auth/callback
 ```
 
-Replace `YOPEM` in the credential variable names with the app's registration
-name. `TINYAUTH_OIDC_REDIRECTURI` is a client-app setting, not a Tinyauth issuer
-option. Set it to one URL from the issuer's `TRUSTEDREDIRECTURIS` list. Do not
-copy the full list into the app's callback setting.
+`OIDC_REDIRECT_URI` is a client app setting. Set it to one URL from the issuer's
+`OIDC_CLIENTS_TRUSTED_REDIRECT_URIS` list.
 
 1. Set the issuer to `https://accounts.yopem.com` for production. For another
    environment, use its operator-provided issuer URL.
@@ -82,16 +81,17 @@ copy the full list into the app's callback setting.
    client ID and secret to fill missing settings. Do not use another app's
    credentials, copy the full issuer `.env`, or print secret values.
 3. Set one callback URL for this app environment. It must match an entry in the
-   registration's Tinyauth allowlist. Keep the app's session key separate.
+   registration's allowlist. Keep the app's session key separate.
 4. Put local values in the client app's ignored `.env`, or use its local secret
    store. Use the deployment's secret store in production. Before adding real
    credentials to `.env`, confirm from the client app root that
    `git check-ignore .env` prints `.env` and `git ls-files -- .env` prints
    nothing.
-5. Check the **server's effective environment**, not only the file. Require all
-   four settings to be present and nonempty. Check the issuer against discovery
-   and the callback against the registered URL. Report missing variable names,
-   not values. Keep the client secret out of browser bundles and logs.
+5. Check the **server's effective environment**, not only the file. Require the
+   credentials and callback URL. If the app reads `OIDC_ISSUER_URL`, also set
+   that variable. Check the issuer against discovery and the callback against
+   the registered URL. Report missing variable names, not values. Keep the
+   client secret out of browser bundles and logs.
 
 ## Discover the provider
 

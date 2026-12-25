@@ -91,10 +91,10 @@ names and example values.
 
 | Variables                                            | Purpose                                                           |
 | ---------------------------------------------------- | ----------------------------------------------------------------- |
-| `TINYAUTH_APPURL`                                    | Public HTTPS origin of the issuer.                                |
+| `APP_URL`                                            | Public HTTPS origin of the issuer.                                |
 | `TINYAUTH_DATABASE_DRIVER`, `TINYAUTH_DATABASE_PATH` | PostgreSQL driver and connection URL.                             |
 | `TINYAUTH_OAUTH_PROVIDERS_GOOGLE_*`                  | Google client ID, secret, and callback URL.                       |
-| `TINYAUTH_OIDC_CLIENTS_YOPEM_*`                      | Client ID, secret, display name, and exact allowed callback URLs. |
+| `OIDC_CLIENTS_*`, `OIDC_CLIENTS_DEV_*`               | Client ID, secret, display name, and exact allowed callback URLs. |
 
 ## Usage
 
